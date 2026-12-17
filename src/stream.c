@@ -306,9 +306,12 @@ int stream_context_init_for_worker(stream_context_t *ctx, connection_t *conn,
                ctx->fcc.type == FCC_TYPE_HUAWEI ? "Huawei"
                                                 : "Telecom/ZTE/Fiberhome");
 
+        /* FCC only speeds up startup; serve plain multicast if it cannot start
+         * (e.g. fcc-listen-port-range exhausted). */
         if (fcc_initialize_and_request(ctx) < 0) {
-          logger(LOG_ERROR, "FCC initialization failed");
-          return -1;
+          logger(LOG_WARN, "FCC: Initialization failed, falling back to multicast");
+          if (fcc_fallback_to_multicast(ctx, "Initialization failed") < 0)
+            return -1;
         }
       } else {
         /* Direct multicast join (also joins FEC multicast if configured) */
@@ -335,7 +338,8 @@ int stream_tick(stream_context_t *ctx, int64_t now) {
   }
 
   /* FCC session tick (timeout checks) */
-  fcc_session_tick(ctx, now);
+  if (fcc_session_tick(ctx, now) < 0)
+    return -1;
 
   /* RTSP session tick (STUN timeout, keepalive) */
   rtsp_session_tick(&ctx->rtsp, now);
