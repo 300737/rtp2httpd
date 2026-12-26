@@ -56,9 +56,6 @@ int64_t get_realtime_ms(void);
   }))
 #endif
 
-#define max(a, b) ((a) > (b) ? (a) : (b))
-#define min(a, b) ((a) < (b) ? (a) : (b))
-
 /**
  * Set socket receive buffer size, trying SO_RCVBUFFORCE first.
  * SO_RCVBUFFORCE can exceed system limits but requires CAP_NET_ADMIN.
@@ -130,6 +127,20 @@ char *build_proxy_base_url(const char *host_header, const char *x_forwarded_host
  * @return Local IP address in host byte order, or 0 if unable to determine
  */
 uint32_t get_local_ip_for_fcc(void);
+
+/**
+ * Append formatted text to a NUL-terminated buffer.
+ *
+ * On truncation the buffer is restored to its previous contents and *len is
+ * left unchanged, so *len < size always holds and appends can be chained
+ * without repeating the remaining-space arithmetic.
+ *
+ * @param buf Destination buffer
+ * @param size Total size of the buffer
+ * @param len Current length, advanced on success
+ * @return 0 on success, -1 if the text does not fit
+ */
+int str_appendf(char *buf, size_t size, size_t *len, const char *format, ...) __attribute__((format(printf, 4, 5)));
 
 /* Array size calculation macro */
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
