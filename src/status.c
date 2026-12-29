@@ -385,6 +385,15 @@ void status_update_client_bytes(int status_index, uint64_t bytes_sent,
   status_shared->clients[status_index].current_bandwidth = current_bandwidth;
 }
 
+int status_client_transferring(int status_index, uint32_t generation) {
+  client_stats_payload_t snapshot;
+  uint32_t owner_pid, current;
+
+  return generation && status_index >= 0 && status_index < STATUS_MAX_CLIENTS &&
+         snapshot_client(&status_shared->clients[status_index], &snapshot, &owner_pid, &current) &&
+         current == generation && snapshot.current_bandwidth > 0;
+}
+
 void status_update_client_state(int status_index, client_state_type_t state) {
   if (!status_shared)
     return;

@@ -1,5 +1,6 @@
 #include "rtp2httpd.h"
 #include "configuration.h"
+#include "lan_services.h"
 #include "status.h"
 #include "supervisor.h"
 #include "utils.h"
@@ -15,6 +16,11 @@ int main(int argc, char *argv[]) {
   if (status_init() != 0) {
     logger(LOG_ERROR, "Failed to initialize status tracking");
     /* Continue anyway - status page won't work but streaming will */
+  }
+
+  if (lan_services_init() != 0) {
+    logger(LOG_FATAL, "Failed to initialize LAN services, exiting");
+    return 1;
   }
 
   logger(LOG_INFO, "Starting rtp2httpd with %d worker(s)", config.workers);
