@@ -101,6 +101,13 @@ int http_parse_request(char *inbuf, int *in_len, http_request_t *req);
 void send_http_headers(connection_t *c, http_status_t status,
                        const char *content_type, const char *extra_headers);
 
+/** Answer 405 unless the request is a GET or HEAD. @return Whether it is one */
+int http_require_get(connection_t *c);
+
+/* Compare a path that is not NUL-terminated */
+int http_path_equals(const char *path, size_t path_len, const char *expected);
+int http_path_has_prefix(const char *path, size_t path_len, const char *prefix);
+
 /**
  * Decode percent-encoded sequences in-place within a URL component
  * @param str String to decode
